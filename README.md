@@ -100,9 +100,9 @@ Before deploying, ensure you have:
 - Terraform installed.
 - Git installed.
 - Appropriate AWS IAM permissions.
+- S3 bucket to store terraform state file remotely
 
-## Deployment
-
+## Deployment (NOTE : create S3 backend first. Refer to 'backend.tf' and 'terraform backend' section)
 Clone the repository:
 
 ```bash
@@ -120,6 +120,25 @@ cd AWS-Complete-Networking-Architecture-via-Terraform-Modules
 - terraform destroy - Removes/ destroys any infrastructure managed by terraform configuration.
 
 **Note:** Configure your AWS credentials and required Terraform variables before deployment. Review the plan carefully, as AWS resources such as NAT Gateways, EC2 instances and load balancers can incur costs.
+
+## Terraform backend
+
+The project includes an S3 backend configuration in backend.tf. Since we are working with AWS, we will leverage S3 to store our terraform state file. This is because storing our terraform state file remotely is much more secure than keeping it locally. Human error, accidental deletion are also risks associated with storing it locally. In addition, storing it remotely will enable seamless collaboration as any other entity working on the same terraform project can access it - with the right controls and access.
+
+Previously, DynamoDB was utilised alongside S3 to provide state locking, to prevent concurrent operations, which could result in corrupting the state file. However, terraform has made this process more convenient by providing state locking through "use_lockfile = true" configuration. Therefore, we will only be utilising S3 with the built in configuration, rather than the deprecated DynamoDB method. (The configuration for this process is in backend.tf) Before deployment, update the following placeholders in backend.tf with your own existing S3 bucket and state-file key.
+
+## User Data
+
+In the EC2 module, you will find that each ec2 instance (except form bastion host) has a user data argument. This simple script creates a 
+webpage that displays the host name/ private IP of the ec2 instance. I included this script, so once all the terraform code had been executed,
+you could easily confirm the networking components operating successfully.
+
+To test the successful operation of the application load balancer and web instances:
+1. Paste the load balancer's DNS name (this can be found in terraform outputs) into your desired search engine. (ensure it is suffixed with http)
+2. If a web page loads successfully view the ec2 host name.
+3. Refresh the page (you might have to do this a few times to see another IP address)
+4. You should see that your http request is being distributed over 2 ec2 instances. This will be obvious as there should be only 2 different 
+   private IPs visible as you refresh the web page.
 
 ## Network Access and Security
 
@@ -185,9 +204,4 @@ Potential enhancements include:
 - Implement HTTPS using ACM certificates.
 - Configure Auto Scaling Groups.
 - Add CloudWatch monitoring and alarms.
-- Introduce remote Terraform state management using S3 and state locking.
 - Implement CI/CD using GitHub Actions.
-
-## Author
-
-Created as a hands-on AWS and Terraform infrastructure project, focused on modular design, networking, security and scalability.
