@@ -61,7 +61,7 @@ module "ec2" {
 
   public_subnet2b_id = module.subnets.public_subnet2
 
-  ami = "ami-0224ce6f9504665ee"
+  ami = "ami-0224ce6f9504665ee" # ami of ubuntu instance in eu-west-2
 
   instance_type = "t3.micro"
 
