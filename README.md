@@ -110,38 +110,59 @@ git clone https://github.com/secret-DST/AWS-Complete-Networking-Architecture-via
 
 cd AWS-Complete-Networking-Architecture-via-Terraform-Modules
 ```
+## Terraform Commannds
 
-Initialise Terraform:
-
-```bash
-terraform init
-```
-
-Validate the configuration:
-
-```bash
-terraform validate
-```
-
-Review the execution plan:
-
-```bash
-terraform plan
-```
-
-Deploy the infrastructure:
-
-```bash
-terraform apply
-```
-
-To destroy the infrastructure when it is no longer required:
-
-```bash
-terraform destroy
-```
+- terraform init - Prepares the environment to use terraform, downloads dependencies and initialises backend.
+- terraform validate - Confirms syntax is valid.
+- terraform fmt -recursive - Formats code in parent and child directories.
+- terraform plan - Shows preview of infrastructure additions, modifications and removals.
+- terraform apply - Applies the plan (infrastructure changes) to replicate terraform code in target cloud provider(real-world).
+- terraform destroy - Removes/ destroys any infrastructure managed by terraform configuration.
 
 **Note:** Configure your AWS credentials and required Terraform variables before deployment. Review the plan carefully, as AWS resources such as NAT Gateways, EC2 instances and load balancers can incur costs.
+
+## Network Access and Security
+
+The infrastructure uses a **public and private subnet architecture** to separate internet-facing resources from internal application infrastructure.
+
+### Public Subnets
+
+The public subnets are designed to host resources that require internet connectivity.
+
+- **Application Load Balancer (ALB):** Deployed across two public subnets in different Availability Zones to provide a single public entry point for application traffic.
+- **Bastion Host:** Provides administrators with controlled SSH access to instances in the private subnets.
+
+Ordinary users access the application through the ALB using its public DNS name. They do not need direct access to the EC2 instances.
+
+### Private Subnets
+
+The private subnets host the application servers, which are not directly accessible from the internet.
+
+- **App Server 1:** Deployed in the first private subnet.
+- **App Server 2:** Deployed in the second private subnet, ideally in a separate Availability Zone.
+
+The ALB forwards incoming HTTP requests to healthy application server instances through the target group.
+
+### Access Control
+
+Security groups enforce communication between infrastructure components:
+
+| Resource | Access |
+|---|---|
+| Application Load Balancer | HTTP/HTTPS from the internet |
+| Bastion Host | SSH from an authorised administrator IP |
+| Private App Servers | HTTP from the ALB security group |
+| Private App Servers (SSH) | SSH from the Bastion security group |
+
+### Traffic Flow
+
+1. Ordinary users connect to the public Application Load Balancer.
+2. The ALB forwards requests to healthy application servers in the private subnets.
+3. Application servers respond through the ALB.
+4. Administrators connect to the Bastion host using SSH.
+5. The Bastion host provides controlled SSH access to private application servers.
+
+This architecture reduces the public attack surface, isolates application workloads and provides a foundation for scaling and high availability.
 
 ## Key Learning Objectives
 
