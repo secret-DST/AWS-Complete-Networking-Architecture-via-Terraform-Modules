@@ -57,6 +57,8 @@ module "ec2" {
 
   private_subnet2a_id = module.subnets.private_subnet1
 
+  private_subnet2b_id = module.subnets.private_subnet2
+
   public_subnet2b_id = module.subnets.public_subnet2
 
   ami = "ami-0224ce6f9504665ee"
@@ -85,4 +87,21 @@ module "securitygroup" {
   vpc_cidr = module.vpc.vpc_cidr
 
   public_subnet2a_cidr = "10.0.1.0/24"
+}
+
+module "alb" {
+  source = "./modules/alb"
+
+  vpc_id = module.vpc.vpc_id
+  public_subnet_ids = [
+    module.subnets.public_subnet1,
+    module.subnets.public_subnet2
+  ]
+
+  alb_security_group_id = module.securitygroup.alb_security_group_id
+
+  app_server_ids = [
+    module.ec2.app_server_id,
+    module.ec2.app_server2_id
+  ]
 }

@@ -38,7 +38,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "demo" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = var.public_subnet1_id
+  subnet_id     = var.public_subnets_id[1]
   depends_on    = [aws_internet_gateway.main]
 }
 

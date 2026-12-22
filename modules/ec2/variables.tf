@@ -32,6 +32,11 @@ variable "private_subnet2a_id" {
   type        = string
 }
 
+variable "private_subnet2b_id" {
+  description = "ID of private subnet in AZ 2b"
+  type        = string
+}
+
 variable "private_security_group_id" {
   description = "SG of private subnet that only allows ssh"
   type        = string
@@ -41,3 +46,4 @@ variable "bastion_security_group_id" {
   description = "SG of bastion host allowing ssh from admin device"
   type        = string
 }
+
