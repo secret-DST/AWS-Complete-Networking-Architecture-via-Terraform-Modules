@@ -1,5 +1,8 @@
-# AWS-Complete-Networking-Architecture-via-Terraform-Modules (in progress)
+# AWS-Complete-Networking-Architecture-via-Terraform-Modules
 # AWS Networking Architecture with Terraform Modules
+
+## Architecture
+<img width="1102" height="502" alt="model-arch" src="https://github.com/user-attachments/assets/071486db-69fc-4f9f-a0d9-0ecf8acb8e77" />
 
 ## Overview
 
@@ -9,11 +12,9 @@ The infrastructure follows a multi-tier architecture, separating public-facing r
 
 The project includes a custom VPC, public and private subnets, internet connectivity, security groups, EC2 instances, a Bastion host, and an Application Load Balancer (ALB).
 
-## Architecture
-
 The infrastructure is deployed in the AWS `eu-west-2` (London) region.
 
-### Architecture Diagram
+### Mermaid Diagram
 
 ```mermaid
 flowchart TB
